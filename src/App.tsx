@@ -42,7 +42,8 @@ import {
 
 // Vídeo principal da VSL (aceita arquivo .mp4 local, YouTube ou Vimeo).
 // Se ficar vazio (""), mostra uma prévia com as fotos das receitas.
-const LINK_VIDEO_VSL = '/assets/aistudio/receitas-natal-sem-acucar-30s-1080x1920_89c4bfa1.mp4';
+const LINK_VIDEO_VSL =
+  '/assets/aistudio/ugc-senhora-receitas-sem-acucar-69s-final-corrigido-1080x1920_69b8ba7c.mp4';
 
 // Cole seus links de pagamento abaixo (todos abrem na mesma aba):
 const LINK_CHECKOUT_5_90 = 'https://herogateway.com/c/4H3QATJW/RC7CQ6A3';
@@ -87,8 +88,8 @@ const FOTOS_RECEITAS = [
   },
 ];
 
-// Imagem de capa alternativa (caso o vídeo esteja vazio):
-const IMAGEM_CAPA_VIDEO = '/src/assets/images/vsl_natal_cover_1796873355151.jpg';
+// Imagem de capa do vídeo (frame real da VSL para carregamento instantâneo no celular):
+const IMAGEM_CAPA_VIDEO = '/assets/aistudio/vsl_senhora_capa.jpg';
 
 // Depoimentos editáveis (troque pelos nomes, fotos e textos reais das suas clientes):
 interface Depoimento {
@@ -537,7 +538,11 @@ export default function App() {
   const [segundosRestantes, setSegundosRestantes] = useState(15 * 60);
 
   // Vídeo VSL
+  const vslVideoRef = useRef<HTMLVideoElement | null>(null);
   const [videoAtivo, setVideoAtivo] = useState(false);
+  const [videoCarregando, setVideoCarregando] = useState(false);
+  const [videoSemSomAviso, setVideoSemSomAviso] = useState(false);
+  const [videoErro, setVideoErro] = useState(false);
   const [slidePreviewVideo, setSlidePreviewVideo] = useState(0);
 
   // Carrossel 0: O que o cliente vai receber ao comprar
@@ -844,6 +849,57 @@ export default function App() {
   const videoResolvido = resolverVideo(LINK_VIDEO_VSL);
   const compraAtual = COMPRAS_RECENTES[indiceCompraRecente];
 
+  const iniciarVideoVsl = () => {
+    setVideoErro(false);
+    setVideoAtivo(true);
+
+    if (videoResolvido.tipo !== 'video') return;
+    const videoEl = vslVideoRef.current;
+    if (!videoEl) return;
+
+    setVideoCarregando(true);
+    setVideoSemSomAviso(false);
+
+    if (videoEl.ended) {
+      videoEl.currentTime = 0;
+    }
+
+    videoEl.muted = false;
+    videoEl.volume = 1;
+
+    const tentativa = videoEl.play();
+    if (tentativa && typeof tentativa.catch === 'function') {
+      tentativa
+        .then(() => {
+          setVideoCarregando(false);
+        })
+        .catch(async () => {
+          // Alguns navegadores/iframes bloqueiam áudio na primeira tentativa; inicia mudo com botão grande de som
+          try {
+            videoEl.muted = true;
+            await videoEl.play();
+            setVideoCarregando(false);
+            setVideoSemSomAviso(true);
+          } catch {
+            setVideoCarregando(false);
+          }
+        });
+    } else {
+      setVideoCarregando(false);
+    }
+  };
+
+  const ativarSomVsl = () => {
+    const videoEl = vslVideoRef.current;
+    if (!videoEl) return;
+    videoEl.muted = false;
+    videoEl.volume = 1;
+    setVideoSemSomAviso(false);
+    if (videoEl.paused) {
+      videoEl.play().catch(() => {});
+    }
+  };
+
   return (
     <div className="relative min-h-screen bg-[#FFF8EC] text-[#1F1915] pb-32 md:pb-0 overflow-x-hidden">
       {/* Neve em 2 camadas de profundidade */}
@@ -932,30 +988,108 @@ export default function App() {
                 videoResolvido.tipo === 'video' ? 'aspect-[9/16]' : 'aspect-video'
               }`}
             >
-              {!videoAtivo ? (
+              {videoResolvido.tipo === 'video' ? (
+                <>
+                  <video
+                    ref={vslVideoRef}
+                    src={videoResolvido.src}
+                    poster={IMAGEM_CAPA_VIDEO}
+                    preload="auto"
+                    playsInline
+                    controls={videoAtivo}
+                    onWaiting={() => setVideoCarregando(true)}
+                    onPlaying={() => {
+                      setVideoCarregando(false);
+                      setVideoErro(false);
+                    }}
+                    onCanPlay={() => setVideoCarregando(false)}
+                    onVolumeChange={(e) => {
+                      if (!e.currentTarget.muted && videoSemSomAviso) {
+                        setVideoSemSomAviso(false);
+                      }
+                    }}
+                    onEnded={() => {
+                      setVideoAtivo(false);
+                      setVideoSemSomAviso(false);
+                    }}
+                    onError={() => {
+                      setVideoCarregando(false);
+                      setVideoErro(true);
+                    }}
+                    className="h-full w-full object-cover bg-black"
+                  />
+
+                  {!videoAtivo && (
+                    <button
+                      type="button"
+                      onClick={iniciarVideoVsl}
+                      className="group absolute inset-0 z-10 flex h-full w-full cursor-pointer flex-col items-center justify-center bg-gradient-to-t from-black/75 via-black/25 to-black/15 px-4 text-center focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D4A017]"
+                      aria-label="Assistir vídeo de apresentação das receitas de Natal"
+                    >
+                      <span className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-[#B3121B] text-white shadow-2xl ring-4 ring-[#FFF8EC] transition-transform duration-200 group-hover:scale-105">
+                        <Play
+                          className="ml-1.5 h-9 w-9 sm:h-10 sm:w-10 fill-white"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="mt-3 rounded-lg bg-black/80 px-4 py-1.5 text-base sm:text-lg font-bold text-white">
+                        Toque para assistir com som 🔊
+                      </span>
+                    </button>
+                  )}
+
+                  {videoAtivo && videoSemSomAviso && (
+                    <button
+                      type="button"
+                      onClick={ativarSomVsl}
+                      className="absolute top-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#FDE047] bg-[#B3121B] px-4 py-2 text-sm sm:text-base font-extrabold text-white shadow-xl cursor-pointer hover:bg-[#8E0E15]"
+                    >
+                      🔇 Toque aqui para ligar o som 🔊
+                    </button>
+                  )}
+
+                  {videoAtivo && videoCarregando && !videoErro && (
+                    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                      <span className="rounded-xl bg-black/80 px-4 py-2 text-sm sm:text-base font-bold text-white shadow-lg">
+                        Carregando vídeo...
+                      </span>
+                    </div>
+                  )}
+
+                  {videoErro && (
+                    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/85 p-6 text-center text-white">
+                      <p className="text-lg font-bold">
+                        O vídeo demorou para responder.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = vslVideoRef.current;
+                          if (el) {
+                            el.load();
+                          }
+                          iniciarVideoVsl();
+                        }}
+                        className="rounded-xl bg-[#15803D] px-5 py-3 text-base font-extrabold text-white shadow-md hover:bg-[#14532D] cursor-pointer"
+                      >
+                        Tentar reproduzir novamente
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : !videoAtivo ? (
                 <button
                   type="button"
-                  onClick={() => setVideoAtivo(true)}
+                  onClick={iniciarVideoVsl}
                   className="group relative block h-full w-full cursor-pointer text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D4A017]"
                   aria-label="Assistir vídeo de apresentação das receitas de Natal"
                 >
-                  {videoResolvido.tipo === 'video' ? (
-                    <video
-                      src={`${videoResolvido.src}#t=0.1`}
-                      poster={IMAGEM_CAPA_VIDEO}
-                      preload="metadata"
-                      muted
-                      playsInline
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <ImagemSegura
-                      src={IMAGEM_CAPA_VIDEO}
-                      alt="Mesa natalina iluminada com sobremesas e ceia sem açúcar"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                      tituloFallback="Receitas Sem Açúcar para o Natal"
-                    />
-                  )}
+                  <ImagemSegura
+                    src={IMAGEM_CAPA_VIDEO}
+                    alt="Mesa natalina iluminada com sobremesas e ceia sem açúcar"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    tituloFallback="Receitas Sem Açúcar para o Natal"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15" />
 
                   <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
@@ -974,14 +1108,6 @@ export default function App() {
                   className="h-full w-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
-                />
-              ) : videoResolvido.tipo === 'video' ? (
-                <video
-                  src={videoResolvido.src}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="h-full w-full object-cover bg-black"
                 />
               ) : (
                 <div className="relative h-full w-full bg-[#111]">
