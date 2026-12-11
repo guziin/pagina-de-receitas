@@ -1,0 +1,8 @@
+{
+  "name": "Receitas Sem Açúcar para o Natal",
+  "description": "Coleção digital com +30 receitas deliciosas de Natal sem açúcar: ceia, sobremesas e lanches fáceis de fazer em casa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

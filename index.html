@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Receitas Sem Açúcar para o Natal | +30 Receitas de Ceia e Sobremesas</title>
+    <meta
+      name="description"
+      content="Coleção digital com +30 receitas sem açúcar para um Natal delicioso e saudável. Ceia, sobremesas e lanches fáceis de fazer em casa por apenas R$5,90."
+    />
+    <meta property="og:title" content="Receitas Sem Açúcar para o Natal | +30 Receitas por R$5,90" />
+    <meta
+      property="og:description"
+      content="Ceia, sobremesas e lanches de Natal que você faz em casa, sem açúcar e sem perder o sabor. Acesso imediato pelo celular."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Rastreamento UTM Meta Ads (captura e repassa parâmetros para o checkout) -->
+    <meta
+      name="utm-params-template"
+      content="utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}"
+    />
+    <script>
+      (function () {
+        var CHAVES_UTM = [
+          'utm_source',
+          'utm_campaign',
+          'utm_medium',
+          'utm_content',
+          'utm_term',
+          'fbclid',
+          'src',
+          'sck',
+          'xcod',
+        ];
+        var STORAGE_KEY = 'natal_utms_salvas';
+        var FALLBACK_TEMPLATE =
+          'utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}';
+
+        function lerUtmsAtuais() {
+          var salvos = {};
+          try {
+            var bruto = window.sessionStorage.getItem(STORAGE_KEY);
+            if (bruto) salvos = JSON.parse(bruto) || {};
+          } catch (e) {}
+
+          var params = new URLSearchParams(window.location.search);
+          var encontrouNovo = false;
+          CHAVES_UTM.forEach(function (chave) {
+            var valor = params.get(chave);
+            if (valor !== null && valor !== '') {
+              salvos[chave] = valor;
+              encontrouNovo = true;
+            }
+          });
+
+          if (encontrouNovo) {
+            try {
+              window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(salvos));
+            } catch (e) {}
+          }
+          return salvos;
+        }
+
+        window.__UTM_TEMPLATE_META = FALLBACK_TEMPLATE;
+        window.__anexarUtmsCheckout = function (urlDestino) {
+          if (!urlDestino || urlDestino.charAt(0) === '#') return urlDestino;
+          try {
+            var utms = lerUtmsAtuais();
+            var urlObj = new URL(urlDestino, window.location.origin);
+            Object.keys(utms).forEach(function (chave) {
+              if (utms[chave] && !urlObj.searchParams.has(chave)) {
+                urlObj.searchParams.set(chave, utms[chave]);
+              }
+            });
+            return urlObj.toString();
+          } catch (e) {
+            return urlDestino;
+          }
+        };
+
+        lerUtmsAtuais();
+      })();
+    </script>
+
+    <!-- Meta Pixel Code (carrega 1932896230896860 somente se ainda não houver pixel na página) -->
+    <script>
+      if (!window.fbq) {
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = '2.0';
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', '1932896230896860');
+        window.fbq('track', 'PageView');
+      }
+    </script>
+  </head>
+  <body class="bg-[#FFF8EC] text-[#1F1915] antialiased selection:bg-[#B3121B]/15 selection:text-[#B3121B]">
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display: none"
+        src="https://www.facebook.com/tr?id=1932896230896860&ev=PageView&noscript=1"
+        alt=""
+      />
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

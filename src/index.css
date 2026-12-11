@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    font-size: 16px;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* ============================================================================
+   ANIMAÇÕES CSS ULTRALEVES (APENAS TRANSFORM E OPACITY — ZERO REPAINT)
+   ============================================================================ */
+
+/* Balanço leve da árvore de Natal (sem 3D pesado) */
+@keyframes treeSway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(1.5deg);
+  }
+}
+
+/* Presentes flutuando suavemente nas laterais */
+@keyframes giftFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Brilho (shine) passando pelos botões usando apenas transform */
+@keyframes ctaShine {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  30%, 100% {
+    transform: translate3d(280%, 0, 0) skewX(-20deg);
+  }
+}
+
+/* Seta do botão se movendo suavemente para a direita */
+@keyframes arrowNudge {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+/* Pulso suave usando apenas scale (sem animar box-shadow) */
+@keyframes ctaPulseSoft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.015);
+  }
+}
+
+/* Entrada suave do pop-up e notificações */
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Luzinhas de Natal piscando suavemente (apenas opacity) */
+@keyframes lightTwinkleA {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes lightTwinkleB {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Neve leve e fluida caindo sem rotação pesada */
+@keyframes snowFallLight {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(14px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+.animate-tree-sway {
+  animation: treeSway 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-gift-float {
+  animation: giftFloat 4.5s ease-in-out infinite;
+}
+
+.animate-cta-shine {
+  animation: ctaShine 3.8s ease-in-out infinite;
+}
+
+.animate-arrow-nudge {
+  animation: arrowNudge 1.4s ease-in-out infinite;
+}
+
+.animate-cta-pulse-soft {
+  animation: ctaPulseSoft 2.6s ease-in-out infinite;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-twinkle-a {
+  animation: lightTwinkleA 2.2s ease-in-out infinite;
+}
+
+.animate-twinkle-b {
+  animation: lightTwinkleB 2.2s ease-in-out infinite;
+}
+
+.animate-snow-light {
+  animation: snowFallLight linear infinite;
+}
+
+/* Elevação suave e leve nos cards de oferta */
+.card-oferta-elevacao {
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+@media (hover: hover) {
+  .card-oferta-elevacao:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* Efeito 3D leve para o carrossel do que o cliente vai receber (somente transform e opacity) */
+.carrossel-3d-palco {
+  perspective: 1100px;
+}
+
+.cartao-receita-3d {
+  transform-style: flat;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, border-color 0.25s ease;
+}
+
+.cartao-receita-3d[data-pos='centro'] {
+  transform: perspective(1000px) translate3d(0, -4px, 0) scale(1) rotateY(0deg);
+  opacity: 1;
+}
+
+.cartao-receita-3d[data-pos='esq'] {
+  transform: perspective(1000px) translate3d(0, 6px, 0) scale(0.94) rotateY(6deg);
+  opacity: 0.88;
+}
+
+.cartao-receita-3d[data-pos='dir'] {
+  transform: perspective(1000px) translate3d(0, 6px, 0) scale(0.94) rotateY(-6deg);
+  opacity: 0.88;
+}
+
+@media (hover: hover) {
+  .cartao-receita-3d[data-pos='centro']:hover {
+    transform: perspective(1000px) translate3d(0, -8px, 0) scale(1.018) rotateX(2deg);
+  }
+}
+
+/* Fundo sutil estilo papel de parede do WhatsApp */
+.bg-whatsapp-doodle {
+  background-color: #efeae2;
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238c7e6a' stroke-width='1.2' stroke-opacity='0.14'%3E%3Ccircle cx='14' cy='16' r='5'/%3E%3Cpath d='M48 12l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z'/%3E%3Cpath d='M12 52c0-3 4-5 6-2 2-3 6-1 6 2 0 4-6 8-6 8s-6-4-6-8z'/%3E%3Crect x='44' y='44' width='14' height='10' rx='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Esconde barra de rolagem mantendo o swipe suave no carrossel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Desliga animações se o usuário preferir reduzir movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-tree-sway,
+  .animate-gift-float,
+  .animate-cta-shine,
+  .animate-arrow-nudge,
+  .animate-cta-pulse-soft,
+  .animate-modal-enter,
+  .animate-twinkle-a,
+  .animate-twinkle-b {
+    animation: none !important;
+  }
+  .animate-snow-light {
+    display: none !important;
+  }
+  .card-oferta-elevacao:hover,
+  .cartao-receita-3d,
+  .cartao-receita-3d:hover {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
